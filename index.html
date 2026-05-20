@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Bhavya Bhambri — Senior Data Scientist</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <style>
@@ -254,14 +254,110 @@
     font-size: 12px; color: var(--light); letter-spacing: 0.1em; text-transform: uppercase;
   }
 
+  /* ── MOBILE NAV PILLS ── */
+  .mobile-nav {
+    display: none;
+  }
+
+  /* ── GLOBAL MOBILE FIXES ── */
+  html { scroll-padding-top: 110px; }
+
   @media (max-width: 680px) {
-    .hero { grid-template-columns: 1fr; }
-    .photo-wrap { order: -1; max-width: 180px; }
-    .sol-3col { grid-template-columns: 1fr; }
-    .edu-grid { grid-template-columns: 1fr; }
-    .exp-item { grid-template-columns: 1fr; gap: 0.5rem; }
-    nav { padding: 0 1rem; }
+    html, body { overflow-x: hidden; }
+
+    /* Nav: name row only, no desktop links */
+    nav {
+      padding: 0 1rem;
+      height: 52px;
+      flex-direction: column;
+      justify-content: center;
+    }
     .nav-links { display: none; }
+
+    /* Mobile nav pill bar */
+    .mobile-nav {
+      display: block;
+      position: sticky;
+      top: 52px;
+      z-index: 99;
+      background: rgba(250,247,242,0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 1rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .mobile-nav::-webkit-scrollbar { display: none; }
+    .mobile-nav a {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--mid);
+      text-decoration: none;
+      background: var(--warm-white);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 7px 14px;
+      margin-right: 6px;
+      min-height: 34px;
+      line-height: 20px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .mobile-nav a:active,
+    .mobile-nav a.active {
+      background: var(--accent-light);
+      border-color: rgba(196,113,58,0.35);
+      color: var(--accent);
+    }
+
+    /* Hero */
+    .hero {
+      grid-template-columns: 1fr;
+      padding: 2.5rem 1rem 2rem;
+      gap: 1.5rem;
+    }
+    .photo-wrap { order: -1; max-width: 140px; }
+    h1 { font-size: clamp(36px, 10vw, 52px); }
+    .hero-role { font-size: 15px; }
+    .hero-bio { font-size: 14px; }
+    .stat-row { gap: 1.2rem; }
+
+    /* Sections */
+    .section { padding: 2.5rem 0; }
+    .container { padding: 0 1rem; }
+    h2 { font-size: clamp(24px, 6vw, 32px); margin-bottom: 1.5rem; }
+
+    /* Skills */
+    .skill-chip { font-size: 11px; padding: 6px 12px; min-height: 32px; }
+
+    /* Experience */
+    .exp-item { grid-template-columns: 1fr; gap: 0.25rem; }
+    .exp-period { padding-top: 0; }
+
+    /* AI Solutions */
+    .sol-3col { grid-template-columns: 1fr; gap: 1rem; }
+    .sol-title { font-size: 17px; }
+
+    /* Education */
+    .edu-grid { grid-template-columns: 1fr; }
+
+    /* Contact pills — stack nicely */
+    .contact-pill { font-size: 11px; padding: 7px 14px; min-height: 34px; }
+
+    /* Impact table — horizontal scroll */
+    .impact-table { font-size: 12px; }
+    .impact-table th, .impact-table td { padding: 0.6rem 0.5rem 0.6rem 0; }
+  }
+
+  /* iPhone safe areas */
+  @supports (padding: max(0px)) {
+    nav { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+    footer { padding-bottom: max(2.5rem, env(safe-area-inset-bottom)); }
   }
 </style>
 </head>
@@ -276,6 +372,16 @@
     <li><a href="#motivation">Motivation</a></li>
   </ul>
 </nav>
+
+<!-- MOBILE NAV PILLS -->
+<div class="mobile-nav" id="mobile-nav">
+  <a href="#about">About</a>
+  <a href="#skills">Skills</a>
+  <a href="#experience">Experience</a>
+  <a href="#ai-solutions">AI Work</a>
+  <a href="#education">Education</a>
+  <a href="#motivation">Motivation</a>
+</div>
 
 <!-- HERO -->
 <section id="about">
@@ -643,5 +749,23 @@
   Bhavya Bhambri · Senior Data Scientist · Singapore · 2025
 </footer>
 
+<script>
+(function(){
+  var links = document.querySelectorAll('#mobile-nav a');
+  var sections = Array.from(links).map(function(l){ return document.querySelector(l.getAttribute('href')); });
+  var nav = document.getElementById('mobile-nav');
+  function onScroll(){
+    var scrollY = window.scrollY + 120;
+    var active = sections[0];
+    sections.forEach(function(s){ if(s && s.offsetTop <= scrollY) active = s; });
+    links.forEach(function(l){ l.classList.toggle('active', l.getAttribute('href') === '#' + active.id); });
+    // auto-scroll pill into view
+    var al = document.querySelector('#mobile-nav a.active');
+    if(al && nav){ nav.scrollLeft = al.offsetLeft - 16; }
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
 </body>
 </html>
